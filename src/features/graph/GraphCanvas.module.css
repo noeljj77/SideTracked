@@ -282,9 +282,9 @@
   display: block;
 }
 @media (max-width: 899px) {
+  /* Just above the bottom sheet (68px up, at most 42vh tall): at the top, the wrapped menu covers these buttons. */
   .dock {
-    bottom: auto;
-    top: 64px;
+    bottom: calc(42vh + 80px);
   }
 }
 

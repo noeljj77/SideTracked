@@ -16,7 +16,7 @@ export function zoomAround(t: Transform, factor: number, px: number, py: number)
 }
 
 /**
- * Wheel to zoom, drag the background to pan, double-click the background to reset. The transform is
+ * Wheel or pinch to zoom, drag the background to pan, double-click the background to reset. The transform is
  * written straight to `layer`, so moving the view never re-renders React. `home` is where the view rests
  * (the origin unless given); it glides there whenever `resetKey` or `home` changes (the topic did). Only elements marked `data-pan` start a pan.
  * While the view is off home the svg carries `data-moved`, which CSS uses to show a Reset button.
@@ -82,13 +82,40 @@ export function usePanZoom(
     }
 
     let pan: { id: number; cx: number; cy: number; from: Transform } | null = null
+    // Two fingers anywhere on the graph zoom around the point between them and move the view along with it.
+    const fingers = new Map<number, { x: number; y: number }>()
+    let pinch: { gap: number; x: number; y: number; from: Transform } | null = null
+    const spread = () => {
+      const [a, b] = [...fingers.values()]
+      if (!a || !b) return null
+      return {
+        gap: Math.max(Math.hypot(a.x - b.x, a.y - b.y), 1),
+        ...toSvg((a.x + b.x) / 2, (a.y + b.y) / 2),
+      }
+    }
     const onDown = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') {
+        fingers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+        const s = fingers.size === 2 ? spread() : null
+        if (s) {
+          pan = null
+          pinch = { ...s, from: t.current }
+          el.dataset.pinching = ''
+        }
+        if (fingers.size > 1) return
+      }
       if (e.button !== 0 || !(e.target as Element).hasAttribute('data-pan')) return
       pan = { id: e.pointerId, cx: e.clientX, cy: e.clientY, from: t.current }
       el.setPointerCapture(e.pointerId)
       el.dataset.panning = ''
     }
     const onMove = (e: PointerEvent) => {
+      if (fingers.has(e.pointerId)) fingers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+      const now = pinch && spread()
+      if (pinch && now) {
+        const zoomed = zoomAround(pinch.from, now.gap / pinch.gap, pinch.x, pinch.y)
+        return apply({ ...zoomed, x: zoomed.x + now.x - pinch.x, y: zoomed.y + now.y - pinch.y })
+      }
       if (!pan || e.pointerId !== pan.id) return
       const s = unit()
       apply({
@@ -98,6 +125,11 @@ export function usePanZoom(
       })
     }
     const onUp = (e: PointerEvent) => {
+      fingers.delete(e.pointerId)
+      if (fingers.size < 2) {
+        pinch = null
+        delete el.dataset.pinching
+      }
       if (!pan || e.pointerId !== pan.id) return
       pan = null
       delete el.dataset.panning

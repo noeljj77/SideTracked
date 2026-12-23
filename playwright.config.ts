@@ -12,6 +12,8 @@ export default defineConfig({
     baseURL: `http://localhost:${PORT}`,
     // Uses the Chrome already on the machine. On a fresh CI box run: npx playwright install chrome
     channel: 'chrome',
+    // Drawing the graph in software is what makes these slow; CI machines have no graphics card to use.
+    launchOptions: { args: process.env.CI ? [] : ['--enable-gpu'] },
     trace: 'retain-on-failure',
   },
   webServer: {

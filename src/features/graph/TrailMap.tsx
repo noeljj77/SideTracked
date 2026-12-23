@@ -115,7 +115,7 @@ export function TrailMap() {
           <button type="button" className={styles.reset} onClick={reset}>
             Reset view
           </button>
-          <p className={styles.hint}>Scroll to zoom · drag to pan · pick a star to return</p>
+          <p className={styles.hint}>Scroll or pinch to zoom · drag to pan · pick a star to return</p>
         </div>
       )}
     </Overlay>
