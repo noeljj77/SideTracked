@@ -35,7 +35,7 @@ const sync: typeof startSync = (...args) => {
   return stop
 }
 
-beforeEach(() => useSavedTrails.setState({ trails: [], owner: null }))
+beforeEach(() => useSavedTrails.setState({ trails: [], owner: null, synced: [] }))
 afterEach(() => running.splice(0).forEach((stop) => stop()))
 
 it('on first sync merges this device into the account and uploads only the local extras', () => {
@@ -85,6 +85,43 @@ it('pushes new saves and deletes, and does not echo remote changes back', () => 
   expect(useSavedTrails.getState().trails.map((x) => x.id)).toEqual(['other'])
   expect(repo.upsert).toHaveBeenCalledTimes(1)
   expect(repo.remove).toHaveBeenCalledTimes(1)
+})
+
+it('drops a trail that was deleted on another device, but keeps one saved here while signed out', () => {
+  useSavedTrails.setState({
+    trails: [t('new', ['C', 'D'], 2), t('gone', ['A', 'B'], 1)],
+    owner: 'u1',
+    synced: ['gone'],
+  })
+  const { repo, docs } = fakeRepo([])
+  sync('u1', repo, vi.fn())
+  expect(useSavedTrails.getState().trails.map((x) => x.id)).toEqual(['new'])
+  expect([...docs.keys()]).toEqual(['new'])
+})
+
+it('keeps a trail the account refuses, now and after a restart, without sending it in a loop', async () => {
+  const { repo, emit } = fakeRepo([])
+  vi.mocked(repo.upsert).mockRejectedValue(new Error('permission-denied'))
+  const onError = vi.fn()
+  const stop = sync('u1', repo, onError)
+  useSavedTrails.getState().save(['A', 'B'])
+  emit() // Firestore rolls the refused save back and reports the list without it
+  await vi.waitFor(() => expect(onError).toHaveBeenCalledTimes(1))
+  emit()
+  expect(useSavedTrails.getState().trails).toHaveLength(1)
+  expect(repo.upsert).toHaveBeenCalledTimes(1)
+
+  stop()
+  sync('u1', repo, onError)
+  expect(useSavedTrails.getState().trails).toHaveLength(1)
+})
+
+it('remembers what the account accepted', async () => {
+  const { repo } = fakeRepo([])
+  sync('u1', repo, vi.fn())
+  useSavedTrails.getState().save(['A', 'B'])
+  const id = useSavedTrails.getState().trails[0]!.id
+  await vi.waitFor(() => expect(useSavedTrails.getState().synced).toEqual([id]))
 })
 
 it('stops syncing when asked, and reports write failures', async () => {

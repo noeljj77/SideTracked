@@ -63,3 +63,23 @@ test('a trail can be downloaded as a poster image', async ({ page }) => {
   await page.getByRole('button', { name: 'Download poster' }).click()
   expect((await download).suggestedFilename()).toBe('sidetracked-octopus-to-squid.png')
 })
+
+test("two open tabs keep each other's saved trails", async ({ page, context }) => {
+  const other = await context.newPage()
+  await mockWikipedia(other)
+  await page.goto('/')
+  await other.goto('/')
+  for (const [tab, from, to] of [
+    [page, 'Octopus', 'Squid'],
+    [other, 'Nautilus', 'Ammonite'],
+  ] as const) {
+    await tab.getByLabel('Topic').fill(from)
+    await tab.keyboard.press('Enter')
+    await tab.getByRole('link', { name: `Go to ${to}` }).click()
+    await expect(tab).toHaveURL(new RegExp(`/explore/${to}$`))
+    await tab.getByRole('button', { name: 'Trails' }).click()
+    await tab.getByRole('button', { name: 'Save this trail' }).click()
+  }
+  await expect(other.getByRole('button', { name: /^Octopus → Squid/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: /^Nautilus → Ammonite/ })).toBeVisible()
+})
