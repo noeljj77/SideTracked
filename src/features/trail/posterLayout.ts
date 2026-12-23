@@ -17,6 +17,12 @@ export type PosterNote = {
 
 export type PosterLayout = { width: number; height: number; notes: PosterNote[]; thread: string }
 
+const MAX_PIXELS = 16_000_000 // iPhones refuse a canvas much bigger than this
+
+/** How much to enlarge a poster: twice for sharp print, less when a long trail would make the image too big to draw. */
+export const posterScale = (width: number, height: number) =>
+  Math.min(2, Math.sqrt(MAX_PIXELS / (width * height)))
+
 /**
  * Pins every step of a trail to a board, row by row, each row running the opposite way to the one above so the
  * red thread can pass through them in order without crossing back. The same trail always gives the same board.

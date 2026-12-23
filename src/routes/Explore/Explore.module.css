@@ -25,12 +25,15 @@
   color: var(--ink);
 }
 
-/* Everything except the graph is chrome: it dims when idle and returns on hover or focus. */
+/* The controls around the graph dim when idle and return on hover or focus. The reading panel never does: sitting
+   still is what reading looks like. Nor does anything on a touch screen, where there is no pointer to wake it. */
 .page > :not(svg) {
   transition: opacity 0.6s var(--ease);
 }
-.page[data-idle='true'] > :not(svg):not(:hover):not(:focus-within) {
-  opacity: 0.25;
+@media (hover: hover) {
+  .page[data-idle='true'] > :not(svg):not(aside):not(:hover):not(:focus-within) {
+    opacity: 0.25;
+  }
 }
 
 /* On narrow screens the bar may wrap, so give it a right edge to wrap against. */

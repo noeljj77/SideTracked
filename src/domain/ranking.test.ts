@@ -1,4 +1,4 @@
-import { rankNeighbors } from './ranking'
+import { rankMeanings, rankNeighbors } from './ranking'
 
 const sim = ['Self', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H']
 
@@ -40,4 +40,21 @@ it('adds notable linked-only topics as tangents, skipping boilerplate and generi
 it('never offers the topic itself or a duplicate', () => {
   const out = rankNeighbors(['Self', 'A', 'A'], [{ id: 'Self', length: 1 }], 'Self')
   expect(out.map((n) => n.id)).toEqual(['A'])
+})
+
+it('offers what an ambiguous name can mean, namesakes first and bigger articles before smaller', () => {
+  const link = (id: string, length: number) => ({ id, length })
+  const links = [
+    link('Astronomy', 900),
+    link('Freddie Mercury', 500),
+    link('Mercury (film)', 100),
+    link('Mercury (planet)', 400),
+    link('Mercury (disambiguation)', 50),
+  ]
+  expect(rankMeanings(links, 'Mercury').map((n) => n.id)).toEqual([
+    'Mercury (planet)',
+    'Mercury (film)',
+    'Freddie Mercury',
+    'Astronomy',
+  ])
 })

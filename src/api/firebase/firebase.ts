@@ -1,7 +1,13 @@
 // Everything that imports the Firebase SDK lives here. Load it with `import()` so the
 // SDK stays out of the main bundle and only downloads when accounts are switched on.
 import { initializeApp } from 'firebase/app'
-import { GoogleAuthProvider, getAuth, onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth'
+import {
+  GoogleAuthProvider,
+  getAuth,
+  onAuthStateChanged,
+  signInWithPopup,
+  signOut,
+} from 'firebase/auth'
 import { collection, deleteDoc, doc, getFirestore, onSnapshot, setDoc } from 'firebase/firestore'
 import { z } from 'zod'
 import type { AuthUser } from '@/domain/account'
@@ -38,18 +44,26 @@ const trailDoc = z.object({ steps: z.array(z.string()), savedAt: z.number() })
 const trails = (uid: string) => collection(db, 'users', uid, 'trails')
 
 export const trailsRepo: TrailsRepo = {
-  subscribe: (uid, onTrails, onError) =>
-    onSnapshot(
+  subscribe: (uid, onTrails, onError) => {
+    let answered = false
+    return onSnapshot(
       trails(uid),
-      (snap) =>
+      { includeMetadataChanges: true }, // so an answer that only confirms the local copy is still reported
+      (snap) => {
+        // Before the server answers, Firestore may offer an empty local copy. Taking that as "the account
+        // has no trails" would look as if they had all been deleted.
+        answered ||= !snap.metadata.fromCache
+        if (!answered) return
         onTrails(
           snap.docs.flatMap((d) => {
             const parsed = trailDoc.safeParse(d.data())
             return parsed.success ? [{ id: d.id, ...parsed.data }] : [] // skip malformed documents
           }),
-        ),
+        )
+      },
       onError,
-    ),
+    )
+  },
   upsert: (uid, t) => setDoc(doc(trails(uid), t.id), { steps: t.steps, savedAt: t.savedAt }),
   remove: (uid, id) => deleteDoc(doc(trails(uid), id)),
 }

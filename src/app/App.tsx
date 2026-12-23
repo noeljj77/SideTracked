@@ -3,6 +3,7 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { ApiError } from '@/api/wikipedia/errors'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
+import { Overlay } from '@/components/Overlay'
 import { AccountOverlay } from '@/features/account/AccountOverlay'
 import { initAccount } from '@/features/account/account'
 import { CommandBar } from '@/features/search/CommandBar'
@@ -24,8 +25,14 @@ function makeClient() {
   return new QueryClient({
     defaultOptions: {
       queries: {
-        retry: (count, err) => !(err instanceof ApiError && err.kind === 'NotFound') && count < 2,
+        // Only a failed connection is worth another try; a missing page or a busy server will answer the same.
+        retry: (count, err) => !(err instanceof ApiError && err.kind !== 'Network') && count < 2,
         refetchOnWindowFocus: false,
+        // Topics you have opened stay readable without a connection for as long as they count as fresh.
+        gcTime: 60 * 60 * 1000,
+        // Offline, ask anyway: the request fails and says so, instead of showing "Loading" until you reconnect.
+        networkMode: 'always',
+        refetchOnReconnect: true,
       },
     },
   })
@@ -49,9 +56,19 @@ function Shell() {
       {overlay === 'trails' && <TrailsOverlay />}
       {overlay === 'account' && <AccountOverlay />}
       {overlay === 'map' && (
-        <Suspense fallback={null}>
-          <TrailMap />
-        </Suspense>
+        <ErrorBoundary
+          fallback={
+            <Overlay label="Trail map">
+              <p style={{ padding: 24, margin: 0 }}>
+                Couldn&rsquo;t open the map. Check your connection, then reload the page.
+              </p>
+            </Overlay>
+          }
+        >
+          <Suspense fallback={null}>
+            <TrailMap />
+          </Suspense>
+        </ErrorBoundary>
       )}
     </>
   )

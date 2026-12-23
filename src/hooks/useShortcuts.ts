@@ -23,8 +23,8 @@ export function useShortcuts() {
         open('command')
         return
       }
-      if (e.key === 'm' && !e.ctrlKey && !e.metaKey && !e.altKey && !isTyping(e.target) && !overlay)
-        open('map')
+      const plain = !e.ctrlKey && !e.metaKey && !e.altKey
+      if (e.key.toLowerCase() === 'm' && plain && !isTyping(e.target) && !overlay) open('map')
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)

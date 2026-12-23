@@ -40,3 +40,12 @@ test('collide names a topic it cannot find', async ({ page }) => {
   await page.goto('/collide?from=Missing%20topic&to=Kraken')
   await expect(page.getByText(`Couldn't find an article called "Missing topic".`)).toBeVisible()
 })
+
+test('the two boxes follow the browser back button', async ({ page }) => {
+  await page.goto('/collide?from=Octopus&to=Kraken')
+  await page.getByLabel('To', { exact: true }).fill('Ink')
+  await page.getByRole('button', { name: 'Find the bridge' }).click()
+  await expect(page).toHaveURL(/to=Ink/)
+  await page.goBack()
+  await expect(page.getByLabel('To', { exact: true })).toHaveValue('Kraken')
+})

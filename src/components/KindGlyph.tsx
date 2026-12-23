@@ -38,7 +38,15 @@ type Props = { kind: Kind; size?: number; x?: number; y?: number }
 /** Works inside an SVG (give x, y) or on its own in HTML. Decorative: the kind is named in text elsewhere. */
 export function KindGlyph({ kind, size = 13, x, y }: Props) {
   return (
-    <svg className={styles.glyph} x={x} y={y} width={size} height={size} viewBox="0 0 12 12" aria-hidden="true">
+    <svg
+      className={styles.glyph}
+      x={x}
+      y={y}
+      width={size}
+      height={size}
+      viewBox="0 0 12 12"
+      aria-hidden="true"
+    >
       {SHAPES[kind]}
     </svg>
   )

@@ -2,7 +2,10 @@ import { Component, type ReactNode } from 'react'
 
 type State = { failed: boolean }
 
-export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
+export class ErrorBoundary extends Component<
+  { children: ReactNode; /** Shown instead of the full-page message. */ fallback?: ReactNode },
+  State
+> {
   state: State = { failed: false }
 
   static getDerivedStateFromError(): State {
@@ -12,12 +15,14 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
   render() {
     if (!this.state.failed) return this.props.children
     return (
-      <main style={{ padding: 24 }}>
-        <p>Something went sideways.</p>
-        <a href="/" style={{ color: 'var(--haze)' }}>
-          Back to the start
-        </a>
-      </main>
+      this.props.fallback ?? (
+        <main style={{ padding: 24 }}>
+          <p>Something went sideways.</p>
+          <a href="/" style={{ color: 'var(--haze)' }}>
+            Back to the start
+          </a>
+        </main>
+      )
     )
   }
 }

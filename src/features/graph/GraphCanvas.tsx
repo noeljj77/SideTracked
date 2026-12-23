@@ -185,7 +185,7 @@ export const GraphCanvas = memo(function GraphCanvas({
   }
   function moveDrag(e: PointerEvent<SVGGElement>) {
     const g = grab.current
-    if (!g) return
+    if (!g || svg.current?.dataset.pinching !== undefined) return // two fingers zoom, wherever they landed
     const px = (svg.current?.getScreenCTM()?.a ?? 1) * scale() // screen pixels per unit inside the zoomed layer
     const x = (e.clientX - g.cx) / px
     const y = (e.clientY - g.cy) / px

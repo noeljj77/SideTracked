@@ -44,6 +44,33 @@ for (const theme of ['light', 'dark'] as const) {
     test('Collide has no accessibility violations', async ({ page }) => {
       await page.goto('/collide')
       expect(await violations(page)).toEqual([])
+      await page.goto('/collide?from=Octopus&to=Kraken')
+      await expect(page.getByRole('button', { name: 'Walk this trail' })).toBeVisible()
+      expect(await violations(page)).toEqual([])
+    })
+
+    test('the search bar has no accessibility violations', async ({ page }) => {
+      await page.goto('/explore/Octopus')
+      await page.keyboard.press('Control+k')
+      await page.getByRole('combobox').fill('kra')
+      await expect(page.getByRole('option', { name: /Kraken/ })).toBeVisible()
+      await page.waitForTimeout(400) // the overlay fades in
+      expect(await violations(page)).toEqual([])
+    })
+
+    test('the trail map has no accessibility violations', async ({ page }) => {
+      await page.goto('/explore/Octopus')
+      await page.getByRole('link', { name: 'Go to Squid' }).click()
+      await expect(page).toHaveURL(/Squid$/)
+      await page.getByRole('button', { name: 'Map' }).click()
+      await expect(page.getByRole('dialog', { name: 'Trail map' })).toBeVisible()
+      await page.waitForTimeout(1200) // the stars appear one by one
+      expect(await violations(page)).toEqual([])
+    })
+
+    test('the not-found page has no accessibility violations', async ({ page }) => {
+      await page.goto('/nowhere')
+      expect(await violations(page)).toEqual([])
     })
 
     test('the trails overlay has no accessibility violations', async ({ page }) => {

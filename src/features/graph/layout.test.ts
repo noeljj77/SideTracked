@@ -100,3 +100,13 @@ it('keeps the same stars in place as the sky grows', () => {
   const have = new Set(wide.map(key))
   expect(small.every((p) => have.has(key(p)))).toBe(true)
 })
+
+it('draws a hop walked twice as one line', () => {
+  const { edges } = layoutGraph('B', ['A', 'B', 'C', 'A', 'B'], [])
+  expect(edges.map((e) => `${e.source}>${e.target}`)).toEqual(['A>B', 'B>C', 'C>A'])
+})
+
+it('counts a topic you came back to as recent', () => {
+  const { nodes } = layoutGraph('E', ['A', 'B', 'C', 'D', 'B', 'E'], [])
+  expect(nodes.find((n) => n.id === 'B')?.age).toBe(1)
+})

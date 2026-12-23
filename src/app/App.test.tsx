@@ -1,4 +1,5 @@
-import { render, screen } from '@testing-library/react'
+// @vitest-environment jsdom
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useSavedTrails } from '@/stores/savedTrailsStore'
 import { useTrail } from '@/stores/trailStore'
@@ -21,7 +22,7 @@ beforeEach(() => {
       if (url.includes('pageprops')) return json({ query: { pages: {} } })
       if (url.includes('rest_v1')) {
         return json({
-          title: 'Octopus',
+          title: decodeURIComponent(url.split('/summary/')[1] ?? ''),
           extract: 'Eight arms.',
           type: 'standard',
           content_urls: { desktop: { page: 'https://en.wikipedia.org/wiki/Octopus' } },
@@ -53,6 +54,17 @@ it('Ctrl K opens the command bar and Enter jumps to the highlighted topic', asyn
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
 })
 
+it('Enter follows what was typed, not a leftover result for an earlier word', async () => {
+  render(<App />)
+  await userEvent.keyboard('{Control>}k{/Control}')
+  const box = await screen.findByRole('combobox')
+  await userEvent.type(box, 'squ')
+  expect(await screen.findByRole('option', { name: /Squid/ })).toBeInTheDocument()
+  await userEvent.clear(box)
+  await userEvent.type(box, 'jazz{Enter}')
+  expect(window.location.pathname).toBe('/explore/jazz')
+})
+
 it('Escape closes an overlay', async () => {
   render(<App />)
   await userEvent.keyboard('/')
@@ -65,8 +77,10 @@ it('starting a new trail from the landing page keeps the old one in Your trails,
   useTrail.setState({ steps: ['Octopus', 'Squid', 'Ink'] })
   render(<App />)
   await userEvent.type(screen.getByLabelText('Topic'), 'Jazz{Enter}')
-  expect(useSavedTrails.getState().trails.map((t) => t.steps)).toEqual([['Octopus', 'Squid', 'Ink']])
-  expect(useTrail.getState().steps).toEqual(['Jazz'])
+  expect(useSavedTrails.getState().trails.map((t) => t.steps)).toEqual([
+    ['Octopus', 'Squid', 'Ink'],
+  ])
+  await waitFor(() => expect(useTrail.getState().steps).toEqual(['Jazz']))
 
   await userEvent.click(await screen.findByRole('button', { name: 'Trails' }))
   await userEvent.click(await screen.findByRole('button', { name: /Octopus → Ink/ }))

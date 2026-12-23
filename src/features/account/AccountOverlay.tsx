@@ -20,8 +20,14 @@ export function AccountOverlay() {
               <p className={styles.email}>{user.email}</p>
             </div>
           </div>
-          <p className={styles.note}>Your saved trails sync to this account on every device where you sign in.</p>
-          {syncFailed && <p className={styles.warn}>Couldn't save to your account just now. Your trails are still kept on this device.</p>}
+          <p className={styles.note}>
+            Your saved trails sync to this account on every device where you sign in.
+          </p>
+          {syncFailed && (
+            <p className={styles.warn}>
+              Couldn't save to your account just now. Your trails are still kept on this device.
+            </p>
+          )}
           <div className={styles.actions}>
             <button className={styles.button} onClick={() => open('trails')}>
               Your trails
@@ -40,7 +46,11 @@ export function AccountOverlay() {
       ) : (
         <div className={styles.body}>
           <h2 className={styles.title}>Sign in</h2>
-          {signInFailed && <p className={styles.warn}>Couldn't sign in. Check that pop-ups are allowed, then try again.</p>}
+          {signInFailed && (
+            <p className={styles.warn}>
+              Couldn't sign in. Check that pop-ups are allowed, then try again.
+            </p>
+          )}
           <p className={styles.note}>Sign in with Google to keep your trails across devices.</p>
           <div className={styles.actions}>
             <button className={styles.button} onClick={() => void signInWithGoogle()}>

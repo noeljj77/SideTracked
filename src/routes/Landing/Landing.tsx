@@ -7,6 +7,7 @@ import { AccountPill } from '@/features/account/AccountPill'
 import { smooth } from '@/domain/curve'
 import { startFresh } from '@/features/trail/actions'
 import { hopLabel } from '@/features/trail/hops'
+import { useTitle } from '@/hooks/useTitle'
 import { useTrail } from '@/stores/trailStore'
 import { useUi } from '@/stores/uiStore'
 import { deal } from './seeds'
@@ -33,6 +34,7 @@ const THREAD = smooth([
 ])
 
 export function Landing() {
+  useTitle()
   const [query, setQuery] = useState('')
   const [failed, setFailed] = useState(false)
   // A new hand on every visit; Shuffle deals another and replays the pinning.

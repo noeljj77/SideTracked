@@ -12,7 +12,12 @@ const LINKS: Record<string, string[]> = {
   Museum: ['Fossil'],
   Island: ['Reef'],
   Reef: ['Island'],
+  Mercury: ['Astronomy', 'Mercury (element)', 'Mercury (planet)'],
 }
+
+/** Names that answer as another article, and names that can mean several things. */
+const REDIRECTS: Record<string, string> = { octopuses: 'Octopus' }
+const AMBIGUOUS = ['Mercury']
 
 /** Fake Wikidata: item ids per title, and which of them are people / events. Everything else is a "thing". */
 const ITEM: Record<string, string> = { Octopus: 'Q1', Squid: 'Q2', Kraken: 'Q3' }
@@ -26,6 +31,11 @@ const json = (body: unknown, status = 200) => ({
 })
 
 export async function mockWikipedia(page: Page) {
+  // No real fonts either: downloading them for every test is slow, and a slow network would fail the run.
+  await page.route(/fonts\.(googleapis|gstatic)\.com/, (route) =>
+    route.fulfill({ contentType: 'text/css', body: '' }),
+  )
+
   await page.route('https://query.wikidata.org/**', (route) => {
     const query = new URL(route.request().url()).searchParams.get('query') ?? ''
     const bindings = Object.entries(CLASS_OF)
@@ -41,13 +51,14 @@ export async function mockWikipedia(page: Page) {
     const url = new URL(route.request().url())
 
     if (url.pathname.includes('/page/summary/')) {
-      const title = decodeURIComponent(url.pathname.split('/page/summary/')[1] ?? '')
+      const asked = decodeURIComponent(url.pathname.split('/page/summary/')[1] ?? '')
+      const title = REDIRECTS[asked] ?? asked
       if (title === 'Missing topic') return route.fulfill(json({}, 404))
       return route.fulfill(
         json({
           title,
           extract: `${title} is a topic in the fake encyclopedia.`,
-          type: 'standard',
+          type: AMBIGUOUS.includes(title) ? 'disambiguation' : 'standard',
           content_urls: { desktop: { page: `https://en.wikipedia.org/wiki/${title}` } },
         }),
       )
@@ -107,7 +118,9 @@ export async function mockWikipedia(page: Page) {
 
     if (url.pathname.endsWith('/api.php')) {
       const topic = (url.searchParams.get('srsearch') ?? '').replace('morelike:', '')
-      const search = (LINKS[topic] ?? []).map((title) => ({ title }))
+      // Real similarity search answers an ambiguous name with other ambiguous names.
+      const similar = AMBIGUOUS.includes(topic) ? ['Astra'] : (LINKS[topic] ?? [])
+      const search = similar.map((title) => ({ title }))
       return route.fulfill(json({ query: { search } }))
     }
 

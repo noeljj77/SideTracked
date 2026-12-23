@@ -21,7 +21,9 @@ const pagesSchema = z.object({
 
 const sparqlSchema = z.object({
   results: z.object({
-    bindings: z.array(z.object({ item: z.object({ value: z.string() }), cls: z.object({ value: z.string() }) })),
+    bindings: z.array(
+      z.object({ item: z.object({ value: z.string() }), cls: z.object({ value: z.string() }) }),
+    ),
   }),
 })
 
@@ -31,7 +33,10 @@ const lastSegment = (uri: string) => uri.split('/').pop() ?? uri
  * Kind of each Wikipedia title, in two requests: titles -> Wikidata ids (Wikipedia API),
  * then ids -> matching classes incl. subclasses (one SPARQL query). Unknown titles are "thing".
  */
-export async function fetchKinds(titles: string[], signal?: AbortSignal): Promise<Record<string, Kind>> {
+export async function fetchKinds(
+  titles: string[],
+  signal?: AbortSignal,
+): Promise<Record<string, Kind>> {
   const params = new URLSearchParams({
     action: 'query',
     prop: 'pageprops',
@@ -44,7 +49,9 @@ export async function fetchKinds(titles: string[], signal?: AbortSignal): Promis
   const { query } = parse(pagesSchema, await getJson(`${ACTION}?${params}`, signal))
 
   // A title may be normalised and then redirected; follow both hops.
-  const moved = new Map([...(query.normalized ?? []), ...(query.redirects ?? [])].map((m) => [m.from, m.to]))
+  const moved = new Map(
+    [...(query.normalized ?? []), ...(query.redirects ?? [])].map((m) => [m.from, m.to]),
+  )
   const resolve = (t: string) => moved.get(moved.get(t) ?? t) ?? moved.get(t) ?? t
 
   const qidByTitle = new Map<string, string>()
