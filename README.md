@@ -103,6 +103,7 @@ For a hosted site, add the same four `VITE_FIREBASE_*` values as environment var
 | `npm run typecheck` | Typecheck the app and the e2e tests |
 | `npm test` | Run unit and component tests (Vitest) |
 | `npm run test:e2e` | Run end-to-end tests (Playwright, uses Chrome) |
+| `npm run check` | Run lint, typecheck, unit tests and the build in one go |
 | `npm run screenshots` | Retake the README screenshots and social image (needs `npm run dev` running) |
 
 ## Quality
@@ -137,8 +138,9 @@ docs/           README images
 ## Known limits
 
 - It uses the English Wikipedia only.
+- Your trails keeps the 30 most recent. Trails over 200 steps stay on the device and do not sync.
 - Collide finds bridges of up to three hops. Some pairs have nothing between them, and it says so.
-- It depends on Wikipedia's public API being reachable. Without a connection, topics you have not opened yet cannot load.
+- It depends on Wikipedia's public API being reachable. Without a connection, topics you opened in the last hour can still be read until you reload the page, and new ones cannot load.
 - Fonts load from Google Fonts, so there is a brief fallback flash on a cold first visit.
 
 ## Data and credit
