@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import type { SavedTrail, TrailsRepo } from '@/domain/trails'
 import { useSavedTrails } from '@/stores/savedTrailsStore'
 import { startSync } from './sync'

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { useSavedTrails } from './savedTrailsStore'
 
 beforeEach(() => useSavedTrails.setState({ trails: [] }))

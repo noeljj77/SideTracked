@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { useTrail } from './trailStore'
 
 beforeEach(() => useTrail.setState({ steps: [] }))

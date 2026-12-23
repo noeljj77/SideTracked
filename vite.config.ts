@@ -11,10 +11,9 @@ export default defineConfig({
   // The Firebase SDK is its own chunk, fetched only when accounts are configured, so its size is expected.
   build: { chunkSizeWarningLimit: 600 },
   test: {
-    environment: 'jsdom',
-    // One fake browser per worker instead of one per file (three times faster); files stay isolated from each other.
-    pool: 'vmThreads',
-    server: { deps: { inline: [/react-router/] } }, // its package mixes module types, which that pool cannot load as is
+    // Most tests are plain logic. One that needs a page starts with the comment `// @vitest-environment jsdom`,
+    // because building a fake browser is by far the slowest part of a run.
+    environment: 'node',
     globals: true,
     testTimeout: 15_000, // room for the 5 s waits set in src/test/setup.ts
     setupFiles: ['./src/test/setup.ts'],
