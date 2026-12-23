@@ -5,6 +5,26 @@ import type { Neighbor } from './types'
 /** An article that links to the current topic and is linked from it, with its size in characters. */
 export type Mutual = { id: string; length: number }
 
+const MEANINGS = 9
+
+/**
+ * The articles an ambiguous name can stand for, from the links on its disambiguation page. "Name (something)"
+ * comes first, then titles that contain the name, then the rest; bigger articles first within each.
+ */
+export function rankMeanings(links: Mutual[], name: string): Neighbor[] {
+  const base = name.replace(/ \(disambiguation\)$/, '').toLowerCase()
+  const tier = (id: string) => {
+    const title = id.toLowerCase()
+    if (title === base || title.startsWith(`${base} (`)) return 0
+    return title.includes(base) ? 1 : 2
+  }
+  return links
+    .filter((l) => l.id !== name && !/\(disambiguation\)$/.test(l.id))
+    .sort((a, b) => tier(a.id) - tier(b.id) || b.length - a.length)
+    .slice(0, MEANINGS)
+    .map(({ id }): Neighbor => ({ id, strength: 'related', why: 'meaning' }))
+}
+
 const SIMILAR = 50 // how deep into the similarity list we look
 const CORE = 6
 const TANGENTS = 3

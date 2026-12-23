@@ -10,8 +10,11 @@ export type Topic = {
   disambiguation: boolean
 }
 
-/** Why a topic is offered: similar text, linked both ways, or both (the best sign). A tangent is only linked. */
-export type Why = 'both' | 'similar' | 'tangent'
+/**
+ * Why a topic is offered: similar text, linked both ways, or both (the best sign). A tangent is only linked.
+ * A meaning is one of the articles an ambiguous name can stand for.
+ */
+export type Why = 'both' | 'similar' | 'tangent' | 'meaning'
 
 export type Neighbor = { id: string; strength: Strength; why: Why }
 

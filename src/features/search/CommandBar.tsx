@@ -18,7 +18,10 @@ export function CommandBar() {
   const [active, setActive] = useState(0)
   const [failed, setFailed] = useState(false)
   const typed = q.trim()
-  const search = useSearch(useDebounced(typed, 200))
+  const asked = useDebounced(typed, 200)
+  const search = useSearch(asked)
+  // While you type, the list still shows the answer to an earlier query.
+  const fresh = asked === typed && !search.isPlaceholderData
 
   // Jumping from the landing page starts a new trail; from a workspace it is one more step.
   function go(title: string) {
@@ -57,7 +60,8 @@ export function CommandBar() {
     } else if (e.key === 'Enter') {
       e.preventDefault()
       const item = items[current]
-      if (item) item.run()
+      const fits = fresh || !typed || item?.label.toLowerCase().startsWith(typed.toLowerCase())
+      if (item && fits) item.run()
       else if (typed) go(typed)
     }
   }
@@ -70,7 +74,7 @@ export function CommandBar() {
         role="combobox"
         aria-expanded
         aria-controls="command-list"
-        aria-activedescendant={items[current] ? `cmd-${items[current].key}` : undefined}
+        aria-activedescendant={items[current] ? `cmd-${current}` : undefined}
         aria-label="Jump to a topic"
         placeholder="Jump to any topic…"
         value={q}
@@ -85,7 +89,7 @@ export function CommandBar() {
         {items.map((item, i) => (
           <li
             key={item.key}
-            id={`cmd-${item.key}`}
+            id={`cmd-${i}`}
             role="option"
             aria-selected={i === current}
             className={`${styles.row} ${i === current ? styles.active : ''}`}
@@ -99,7 +103,7 @@ export function CommandBar() {
       </ul>
       {failed && <p className={styles.note}>Couldn't fetch a surprise. Try again.</p>}
       {typed && search.isError && <p className={styles.note}>Couldn't search right now.</p>}
-      {typed && !search.isError && !search.isFetching && items.length === 0 && (
+      {typed && fresh && !search.isError && !search.isFetching && items.length === 0 && (
         <p className={styles.note}>No matches. Press Enter to try "{typed}" anyway.</p>
       )}
     </Overlay>

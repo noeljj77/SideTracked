@@ -178,3 +178,29 @@ test('after a few steps a minimap appears, and clicking it moves the camera', as
   await mini.click({ position: { x: 20, y: 54 } })
   await expect(graph).toHaveAttribute('data-moved', '')
 })
+
+test('another name for a topic is recorded under its proper title', async ({ page }) => {
+  await page.goto('/')
+  await page.getByLabel('Topic').fill('octopuses')
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL(/\/explore\/Octopus$/)
+  await expect(thread(page)).toHaveText(/^Octopus\s*0 hops$/)
+  await page.goBack()
+  await expect(page).toHaveURL('/')
+})
+
+test('a topic that does not exist is not kept in the trail', async ({ page }) => {
+  await page.goto('/explore/Octopus')
+  await expect(thread(page)).toContainText('Octopus')
+  await page.goto('/explore/Missing%20topic')
+  await expect(page.getByText(`Couldn't find an article called`)).toBeVisible()
+  await expect(thread(page)).not.toContainText('Missing topic')
+})
+
+test('an ambiguous name offers its meanings', async ({ page }) => {
+  await page.goto('/explore/Mercury')
+  await expect(page.getByText('Pick one below.')).toBeVisible()
+  const next = page.getByRole('list', { name: 'Topics to follow next' })
+  await expect(next.getByRole('button', { name: /Mercury \(planet\)/ })).toBeVisible()
+  await expect(next).not.toContainText('Astra')
+})

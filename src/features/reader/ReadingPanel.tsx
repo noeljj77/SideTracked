@@ -10,6 +10,7 @@ const WHY: Record<Why, string> = {
   both: 'Links both ways',
   similar: 'Similar article',
   tangent: 'A tangent',
+  meaning: 'One meaning',
 }
 
 type Props = {
