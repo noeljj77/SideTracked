@@ -1,7 +1,6 @@
 import { hopLabel } from './hops'
-import { layoutPoster, POSTER, type PosterNote } from './posterLayout'
+import { layoutPoster, POSTER, posterScale, type PosterNote } from './posterLayout'
 
-const SCALE = 2 // drawn at twice the size so it stays sharp when printed
 const DISPLAY = '"Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif'
 const TEXT = 'Newsreader, Georgia, serif'
 
@@ -93,11 +92,12 @@ export async function renderPoster(steps: string[], when = new Date()): Promise<
   ]).catch(() => undefined)
 
   const canvas = document.createElement('canvas')
-  canvas.width = width * SCALE
-  canvas.height = height * SCALE
+  const scale = posterScale(width, height)
+  canvas.width = Math.floor(width * scale)
+  canvas.height = Math.floor(height * scale)
   const ctx = canvas.getContext('2d')
   if (!ctx) throw new Error('canvas unavailable')
-  ctx.scale(SCALE, SCALE)
+  ctx.scale(scale, scale)
 
   ctx.fillStyle = c('--ground')
   ctx.fillRect(0, 0, width, height)

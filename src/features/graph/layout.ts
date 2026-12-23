@@ -99,7 +99,8 @@ export function layoutGraph(
   const here = at.get(current) ?? { x: 0, y: 0 }
 
   const nodes = new Map<string, GraphNode>()
-  const distinct = [...new Set(chain)]
+  // By latest visit, so a topic you came back to counts as recent and the last one before `current` is the previous step.
+  const distinct = [...new Set([...chain].reverse())].reverse()
   distinct.forEach((id, i) => {
     const p = at.get(id)
     if (!p) return
@@ -128,9 +129,13 @@ export function layoutGraph(
   })
 
   const edges: GraphEdge[] = []
+  const hops = new Set<string>() // walking the same hop twice is still one line
   chain.forEach((id, i) => {
     const next = chain[i + 1]
-    if (next && next !== id) edges.push({ source: id, target: next, kind: 'trail' })
+    const hop = `${id}\n${next}`
+    if (!next || next === id || hops.has(hop)) return
+    hops.add(hop)
+    edges.push({ source: id, target: next, kind: 'trail' })
   })
   neighbors.forEach((n) => edges.push({ source: current, target: n.id, kind: 'path' }))
 

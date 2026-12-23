@@ -15,6 +15,12 @@
   border-radius: 16px;
 }
 
+.about {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
 .title {
   margin: 0;
   font-family: var(--font-display);

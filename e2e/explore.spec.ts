@@ -136,7 +136,7 @@ test('the trail map shows every step and a star takes you back to it', async ({ 
 test('M opens the trail map and Escape closes it', async ({ page }) => {
   await page.goto('/explore/Octopus')
   await expect(page.getByRole('link', { name: 'Go to Squid' })).toBeVisible()
-  await page.keyboard.press('m')
+  await page.keyboard.press('Shift+M') // Caps Lock and Shift must not matter
   await expect(page.getByRole('dialog', { name: 'Trail map' })).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog', { name: 'Trail map' })).toBeHidden()
@@ -203,4 +203,28 @@ test('an ambiguous name offers its meanings', async ({ page }) => {
   const next = page.getByRole('list', { name: 'Topics to follow next' })
   await expect(next.getByRole('button', { name: /Mercury \(planet\)/ })).toBeVisible()
   await expect(next).not.toContainText('Astra')
+})
+
+test('the reading panel stays readable while you sit still', async ({ page }) => {
+  await page.goto('/explore/Octopus')
+  await expect(page.locator('main')).toHaveAttribute('data-idle', 'true', { timeout: 8000 })
+  await expect(page.getByRole('navigation', { name: 'Your trail' })).toHaveCSS('opacity', '0.25')
+  await expect(page.getByRole('complementary')).toHaveCSS('opacity', '1')
+})
+
+test('each page names its browser tab', async ({ page }) => {
+  await page.goto('/explore/Octopus')
+  await expect(page).toHaveTitle('Octopus · SideTracked')
+  await page.getByRole('link', { name: 'SideTracked' }).click()
+  await expect(page).toHaveTitle('SideTracked')
+})
+
+test('on a long trail the current step stays in sight', async ({ page }) => {
+  const steps = [...Array.from({ length: 30 }, (_, i) => `Earlier topic ${i}`), 'Octopus']
+  await page.addInitScript(
+    (saved) => localStorage.setItem('sidetracked-trail', saved),
+    JSON.stringify({ state: { steps }, version: 1 }),
+  )
+  await page.goto('/explore/Octopus')
+  await expect(thread(page).locator('[aria-current]')).toBeInViewport()
 })

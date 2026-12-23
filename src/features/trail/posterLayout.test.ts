@@ -1,4 +1,4 @@
-import { layoutPoster, POSTER } from './posterLayout'
+import { posterScale, layoutPoster, POSTER } from './posterLayout'
 
 const trail = (n: number) => Array.from({ length: n }, (_, i) => `Topic ${i + 1}`)
 
@@ -28,4 +28,11 @@ it('draws the same board for the same trail, and grows taller for a longer one',
 
 it('copes with a single step', () => {
   expect(layoutPoster(['Only']).notes).toHaveLength(1)
+})
+
+it('draws at double size until a long trail would make the image too big', () => {
+  expect(posterScale(1200, 1200)).toBe(2)
+  const long = layoutPoster(Array.from({ length: 200 }, (_, i) => `T${i}`))
+  const scale = posterScale(long.width, long.height)
+  expect(long.width * scale * long.height * scale).toBeLessThanOrEqual(16_000_001)
 })

@@ -6,6 +6,7 @@ import type { Bridge } from '@/domain/bridge'
 import { BridgeGraph } from '@/features/collide/BridgeGraph'
 import { Unresolved, useBridge } from '@/features/collide/useBridge'
 import { openTrail } from '@/features/trail/actions'
+import { useTitle } from '@/hooks/useTitle'
 import styles from './Collide.module.css'
 
 const CHIPS = 8
@@ -92,6 +93,14 @@ export function Collide() {
   const to = params.get('to') ?? ''
   const [a, setA] = useState(from)
   const [b, setB] = useState(to)
+  // Back and Forward change the address without leaving the page; the two boxes follow it.
+  const [shown, setShown] = useState({ from, to })
+  if (shown.from !== from || shown.to !== to) {
+    setShown({ from, to })
+    setA(from)
+    setB(to)
+  }
+  useTitle(from && to ? `${from} × ${to}` : 'Collide two topics')
   const { data, isFetching, isError, error, progress } = useBridge(from, to)
 
   function onSubmit(e: FormEvent) {

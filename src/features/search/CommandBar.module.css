@@ -49,7 +49,7 @@
 }
 .active {
   background: var(--raise);
-  color: var(--thread);
+  box-shadow: inset 3px 0 0 var(--thread);
 }
 
 .note {

@@ -9,7 +9,10 @@
       try {
         var saved = localStorage.getItem('sidetracked-theme')
         var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches
-        if (dark) document.documentElement.dataset.theme = 'dark'
+        if (dark) {
+          document.documentElement.dataset.theme = 'dark'
+          document.querySelector('meta[name=theme-color]').content = '#0f1624'
+        }
       } catch (e) {}
     </script>
     <title>SideTracked</title>

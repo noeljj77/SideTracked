@@ -25,29 +25,32 @@ export function ReadingPanel({ id, topic, related, kinds, onSelect }: Props) {
   const setFocus = useUi((s) => s.setFocus)
   const kind = kinds[id]
   return (
-    <aside className={styles.panel} aria-live="polite" aria-label="About this topic">
-      {kind && (
-        <span className={styles.kind}>
-          <KindGlyph kind={kind} size={12} /> {KIND_LABEL[kind]}
-        </span>
-      )}
-      <h1 className={styles.title}>{topic.data?.title ?? id}</h1>
+    <aside className={styles.panel} aria-label="About this topic">
+      {/* Read out on every step. The list below stays out of it, or each step would recite every topic. */}
+      <div className={styles.about} aria-live="polite">
+        {kind && (
+          <span className={styles.kind}>
+            <KindGlyph kind={kind} size={12} /> {KIND_LABEL[kind]}
+          </span>
+        )}
+        <h1 className={styles.title}>{topic.data?.title ?? id}</h1>
 
-      {topic.isPending && <p className={styles.muted}>Loading…</p>}
-      {topic.isError && (
-        <div className={styles.error}>
-          <p>{describeError(topic.error, id)}</p>
-          <button onClick={() => void topic.refetch()}>Try again</button>
-        </div>
-      )}
-      {topic.data && (
-        <>
-          {topic.data.disambiguation && (
-            <p className={styles.muted}>This name has several meanings. Pick one below.</p>
-          )}
-          <p className={styles.summary}>{topic.data.summary}</p>
-        </>
-      )}
+        {topic.isPending && <p className={styles.muted}>Loading…</p>}
+        {topic.isError && (
+          <div className={styles.error}>
+            <p>{describeError(topic.error, id)}</p>
+            <button onClick={() => void topic.refetch()}>Try again</button>
+          </div>
+        )}
+        {topic.data && (
+          <>
+            {topic.data.disambiguation && (
+              <p className={styles.muted}>This name has several meanings. Pick one below.</p>
+            )}
+            <p className={styles.summary}>{topic.data.summary}</p>
+          </>
+        )}
+      </div>
 
       <h2 className={styles.kicker}>Where next</h2>
       {related.isPending && <p className={styles.muted}>Finding connections…</p>}
