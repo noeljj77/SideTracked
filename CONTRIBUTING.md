@@ -133,6 +133,7 @@ e2e/              Playwright specs
 - One error boundary wraps the app and another the trail map. A failed topic shows a calm inline state with retry — the graph and trail stay usable.
 - Offline or rate-limited: topics opened in the last hour stay readable until the page is reloaded; a new one shows the message inline.
 - After a release, a page left open asks for code files that no longer exist. `app/reloadOnNewRelease.ts` reloads it once.
+- `vercel.json` caches `/assets/` for an hour, not a year: Vercel puts the same header on a missing file, and a "not found" remembered for a year would break the site for that visitor after a rollback.
 - `localStorage` access is wrapped in try/catch; the app works (without persistence) if storage is unavailable or corrupt.
 - Missing topic / disambiguation pages: offer the candidates, don't dead-end.
 
