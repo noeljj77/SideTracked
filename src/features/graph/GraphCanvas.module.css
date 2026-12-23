@@ -224,7 +224,6 @@
   }
 }
 
-
 /* The journey is one big world: old steps fade a little, and faint stars mark the empty space. */
 .visited {
   opacity: var(--fade, 1);

@@ -13,8 +13,14 @@ const pages = {
   },
 }
 const bindings = [
-  { item: { value: 'http://www.wikidata.org/entity/Q937' }, cls: { value: 'http://www.wikidata.org/entity/Q5' } },
-  { item: { value: 'http://www.wikidata.org/entity/Q90' }, cls: { value: 'http://www.wikidata.org/entity/Q486972' } },
+  {
+    item: { value: 'http://www.wikidata.org/entity/Q937' },
+    cls: { value: 'http://www.wikidata.org/entity/Q5' },
+  },
+  {
+    item: { value: 'http://www.wikidata.org/entity/Q90' },
+    cls: { value: 'http://www.wikidata.org/entity/Q486972' },
+  },
 ]
 
 afterEach(() => vi.unstubAllGlobals())
@@ -37,7 +43,9 @@ it('follows normalisation and redirects and picks a kind per title', async () =>
 })
 
 it('skips the Wikidata query when no title has an item', async () => {
-  const fetchMock = vi.fn(async () => new Response(JSON.stringify({ query: { pages: { '-1': { title: 'X' } } } })))
+  const fetchMock = vi.fn(
+    async () => new Response(JSON.stringify({ query: { pages: { '-1': { title: 'X' } } } })),
+  )
   vi.stubGlobal('fetch', fetchMock)
   expect(await fetchKinds(['X'])).toEqual({ X: 'thing' })
   expect(fetchMock).toHaveBeenCalledTimes(1)

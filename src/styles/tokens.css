@@ -9,7 +9,12 @@
   --thread: #d93025;
   --haze: #3f6bc4;
   /* The board everything sits on: graph paper, drawn as a field of dots. */
-  --grid: radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--ink) 15%, transparent) 1px, transparent 1.6px) 0 0 / 24px 24px;
+  --grid: radial-gradient(
+      circle at 1px 1px,
+      color-mix(in srgb, var(--ink) 15%, transparent) 1px,
+      transparent 1.6px
+    )
+    0 0 / 24px 24px;
   --glass: rgba(245, 247, 250, 0.86);
   --line: rgba(20, 33, 61, 0.1);
   --line-2: rgba(20, 33, 61, 0.2);
@@ -18,7 +23,8 @@
   --shade: 20, 33, 61;
 
   --font-display: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
-  --font-body: 'Bricolage Grotesque', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-body:
+    'Bricolage Grotesque', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-text: 'Newsreader', Georgia, 'Times New Roman', serif;
 
   --radius-control: 8px;

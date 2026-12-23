@@ -1,7 +1,13 @@
 // Everything that imports the Firebase SDK lives here. Load it with `import()` so the
 // SDK stays out of the main bundle and only downloads when accounts are switched on.
 import { initializeApp } from 'firebase/app'
-import { GoogleAuthProvider, getAuth, onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth'
+import {
+  GoogleAuthProvider,
+  getAuth,
+  onAuthStateChanged,
+  signInWithPopup,
+  signOut,
+} from 'firebase/auth'
 import { collection, deleteDoc, doc, getFirestore, onSnapshot, setDoc } from 'firebase/firestore'
 import { z } from 'zod'
 import type { AuthUser } from '@/domain/account'

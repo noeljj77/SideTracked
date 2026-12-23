@@ -99,7 +99,8 @@ For a hosted site, add the same four `VITE_FIREBASE_*` values as environment var
 | --- | --- |
 | `npm run dev` | Start the dev server |
 | `npm run build` | Typecheck and build for production into `dist/` |
-| `npm run lint` | Lint with ESLint |
+| `npm run lint` | Lint with ESLint and check formatting |
+| `npm run format` | Fix formatting with Prettier |
 | `npm run typecheck` | Typecheck the app and the e2e tests |
 | `npm test` | Run unit and component tests (Vitest) |
 | `npm run test:e2e` | Run end-to-end tests (Playwright, uses Chrome) |

@@ -116,9 +116,7 @@ export function Collide() {
       <Link to="/" className={styles.brand}>
         SideTracked
       </Link>
-      <h1 className={styles.title}>
-        Collide two topics
-      </h1>
+      <h1 className={styles.title}>Collide two topics</h1>
       <p className={styles.lede}>Pick any two. We'll look for what sits between them.</p>
 
       <form onSubmit={onSubmit} className={styles.form}>

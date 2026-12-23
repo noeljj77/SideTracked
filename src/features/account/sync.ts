@@ -61,7 +61,11 @@ export function startSync(
         known = new Set([...has, ...kept.map((t) => t.id)])
       } else {
         const deletedElsewhere = new Set(synced.filter((id) => !has.has(id)))
-        if (!foreign) trails = mergeTrails(local.filter((t) => !deletedElsewhere.has(t.id)), remote)
+        if (!foreign)
+          trails = mergeTrails(
+            local.filter((t) => !deletedElsewhere.has(t.id)),
+            remote,
+          )
         known = has
       }
       ready = true

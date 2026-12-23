@@ -28,16 +28,13 @@ test('Shuffle deals five different topics', async ({ page }) => {
   expect(after.some((t) => before.includes(t))).toBe(false)
 })
 
-test('a fresh visit usually deals a different hand', async ({ browser, baseURL }) => {
+test('a fresh visit usually deals a different hand', async ({ page }) => {
   // Five of 40 topics, so two visits sharing all five is vanishingly unlikely.
   const hands: string[] = []
   for (let i = 0; i < 3; i++) {
-    const page = await browser.newPage({ baseURL })
-    await mockWikipedia(page)
     await page.goto('/')
     await expect(notes(page)).toHaveCount(5)
     hands.push((await titles(page)).join('|'))
-    await page.close()
   }
   expect(new Set(hands).size).toBeGreaterThan(1)
 })

@@ -77,7 +77,9 @@ it('starting a new trail from the landing page keeps the old one in Your trails,
   useTrail.setState({ steps: ['Octopus', 'Squid', 'Ink'] })
   render(<App />)
   await userEvent.type(screen.getByLabelText('Topic'), 'Jazz{Enter}')
-  expect(useSavedTrails.getState().trails.map((t) => t.steps)).toEqual([['Octopus', 'Squid', 'Ink']])
+  expect(useSavedTrails.getState().trails.map((t) => t.steps)).toEqual([
+    ['Octopus', 'Squid', 'Ink'],
+  ])
   await waitFor(() => expect(useTrail.getState().steps).toEqual(['Jazz']))
 
   await userEvent.click(await screen.findByRole('button', { name: 'Trails' }))

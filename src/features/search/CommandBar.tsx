@@ -47,8 +47,18 @@ export function CommandBar() {
         run: () => go(r.title),
       }))
     : [
-        { key: 'surprise', label: 'Surprise me', hint: 'A random article', run: () => void surprise() },
-        { key: 'trails', label: 'Your trails', hint: 'Saved and recent journeys', run: () => open('trails') },
+        {
+          key: 'surprise',
+          label: 'Surprise me',
+          hint: 'A random article',
+          run: () => void surprise(),
+        },
+        {
+          key: 'trails',
+          label: 'Your trails',
+          hint: 'Saved and recent journeys',
+          run: () => open('trails'),
+        },
       ]
   const current = Math.min(active, items.length - 1)
 
