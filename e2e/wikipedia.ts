@@ -31,6 +31,11 @@ const json = (body: unknown, status = 200) => ({
 })
 
 export async function mockWikipedia(page: Page) {
+  // No real fonts either: downloading them for every test is slow, and a slow network would fail the run.
+  await page.route(/fonts\.(googleapis|gstatic)\.com/, (route) =>
+    route.fulfill({ contentType: 'text/css', body: '' }),
+  )
+
   await page.route('https://query.wikidata.org/**', (route) => {
     const query = new URL(route.request().url()).searchParams.get('query') ?? ''
     const bindings = Object.entries(CLASS_OF)
